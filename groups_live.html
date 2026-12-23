@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المجموعات المتمايزة — النسخة المتكاملة (الكيس الغامض)</title>
+  <style>
+    :root {
+      --bg: #fbf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f6eff5;
+      --rose: #f7e6ec;
+      --rose-border: #e6bfd0;
+      --lavender: #ede6f7;
+      --lavender-border: #cfc1ea;
+      --sand: #efe3d3;
+      --sky: #e4f3fb;
+      --sky-border: #b8dff4;
+      --amber: #fff3d1;
+      --text: #362c38;
+      --muted: #6f6273;
+      --accent: #8b5fa8;
+      --accent-dark: #6c4587;
+      --border: #e5d8e2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Tajawal", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--rose), var(--lavender), var(--sky));
+      border-bottom: 1px solid var(--border);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--accent-dark);
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input[type="number"], input[type="text"], textarea {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    button {
+      padding: 7px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover { background: var(--accent-dark); }
+
+    button.soft {
+      background: var(--surface);
+      border-color: var(--lavender-border);
+    }
+
+    button.soft.active {
+      background: var(--lavender);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .secret-legend {
+      display: none;
+      max-width: 1420px;
+      margin: 12px auto 0;
+      padding: 10px 16px;
+      background: var(--sand);
+      border: 1px solid var(--lavender-border);
+      border-radius: 14px;
+      font-size: 0.88rem;
+    }
+
+    .secret-legend.visible {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1420px;
+      margin: 16px auto;
+      padding: 0 16px 40px;
+    }
+
+    .core-question {
+      background: var(--surface);
+      border: 1px solid var(--rose-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custom-question-bar {
+      background: var(--surface);
+      border: 1px solid var(--lavender-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .custom-question-bar input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 8px 12px;
+      background: var(--bg);
+    }
+
+    .controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .controls-inline label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sand);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .controls-inline input[type="number"] {
+      width: 78px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .formula-pill {
+      background: var(--lavender);
+      color: var(--accent-dark);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+      gap: 18px;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 2px 12px rgba(108, 69, 135, 0.05);
+    }
+
+    .group-card.board-locked {
+      border-color: var(--accent);
+      background: #fdf9ff;
+    }
+
+    .group-head {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .shape-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--lavender);
+      color: var(--accent-dark);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .group-title-input {
+      flex: 1;
+      min-width: 115px;
+      font-weight: 700;
+      padding: 6px 10px;
+      background: var(--surface-soft);
+    }
+
+    .mode-select {
+      padding: 6px 8px;
+      background: var(--sky);
+      border-color: var(--sky-border);
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+
+    .profile-select {
+      padding: 6px 8px;
+      background: var(--rose);
+      border-color: var(--rose-border);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .names-lock-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .names-lock-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 6px 10px;
+      background: #fff;
+    }
+
+    .names-lock-row input:disabled {
+      background: var(--lavender);
+      color: var(--accent-dark);
+      font-weight: 700;
+      opacity: 1;
+    }
+
+    .lock-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--sand);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .status-pill.locked {
+      background: var(--rose);
+      color: var(--accent-dark);
+    }
+
+    .stars-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .star-btn {
+      padding: 3px 8px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      background: var(--amber);
+      border-color: #ead39a;
+    }
+
+    .star-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .question-banner {
+      background: var(--amber);
+      border: 1px solid #ead39a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .question-banner .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 4px;
+    }
+
+    .question-banner .q-text {
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .question-banner .q-detail {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #d6be83;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .question-banner.expanded .q-detail { display: block; }
+
+    .task-textarea {
+      width: 100%;
+      min-height: 62px;
+      resize: vertical;
+      padding: 8px 10px;
+      background: #fff;
+    }
+
+    .card-board {
+      background: var(--bg);
+      border: 1.5px solid var(--lavender-border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .board-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .board-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .board-bar .tool-btn {
+      padding: 5px 9px;
+      font-size: 0.81rem;
+      border-radius: 8px;
+    }
+
+    .board-bar .tool-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .size-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: auto;
+      background: #fff;
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .size-controls button {
+      padding: 2px 7px;
+      font-size: 0.88rem;
+      border-radius: 6px;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+    }
+
+    .palette-row span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-swatch.active {
+      box-shadow: 0 0 0 2.5px var(--accent-dark);
+      transform: scale(1.08);
+    }
+
+    .stamp-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      background: #fff;
+      border: 1px dashed var(--rose-border);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .stamp-bar span {
+      width: 100%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stamp-btn {
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      background: var(--sand);
+    }
+
+    .stamp-btn.op {
+      background: var(--lavender);
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .stamp-btn.active {
+      background: var(--sky);
+      border-color: var(--sky-border);
+      color: #1d4e6b;
+    }
+
+    .board-canvas {
+      width: 100%;
+      height: 260px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fffdfd;
+      touch-action: none;
+      display: block;
+    }
+
+    .board-canvas.move-cursor { cursor: grab; }
+    .board-canvas.move-cursor:active { cursor: grabbing; }
+
+    .answer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .answer-row input {
+      flex: 1;
+      padding: 7px 10px;
+    }
+
+    .answer-row input:disabled {
+      background: var(--surface-soft);
+      opacity: 0.9;
+    }
+
+    .calc-badge {
+      background: var(--sand);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .eval-box {
+      background: var(--rose);
+      border: 1px solid var(--rose-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .eval-box.hidden { display: none; }
+
+    .eval-section {
+      background: rgba(255, 255, 255, 0.84);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .eval-section strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-dark);
+    }
+
+    .eval-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .eval-options label {
+      background: #fff;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .peer-note {
+      width: 100%;
+      margin-top: 6px;
+      padding: 5px 8px;
+      font-size: 0.84rem;
+    }
+
+    body.showcase-mode .task-textarea,
+    body.showcase-mode .board-bar,
+    body.showcase-mode .palette-row,
+    body.showcase-mode .stamp-bar,
+    body.showcase-mode .remove-btn,
+    body.showcase-mode .custom-question-bar {
+      display: none !important;
+    }
+
+    @media print {
+      .toolbar, .secret-legend, .custom-question-bar, .board-bar, .palette-row, .stamp-bar, .remove-btn, .q-hint, .lock-names-btn, .lock-board-btn {
+        display: none !important;
+      }
+      body { background: #fff; }
+      .groups-grid { grid-template-columns: 1fr 1fr; }
+      .group-card { break-inside: avoid; box-shadow: none; }
+      .question-banner .q-detail { display: block !important; }
+      .eval-box.hidden { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>لوحة المجموعات المتمايزة — الكيس الغامض</h1>
+      <p>سبورة مستقلة لكل مجموعة • مؤشر تحريك • تكبير/تصغير • + - × ÷ • كوب فارغ وعلبة مغلقة • سؤال خارجي • PDF</p>
+    </div>
+    <div class="toolbar">
+      <select id="roleSelect" title="تبديل الدور">
+        <option value="teacher">وضع المعلمة</option>
+        <option value="student">وضع الطالبة</option>
+      </select>
+      <button type="button" class="soft" id="lockAllNamesBtn">🔒 قفل كل الأسماء</button>
+      <button type="button" class="soft" id="unlockAllNamesBtn">🔓 فتح كل الأسماء</button>
+      <button type="button" class="soft" id="showcaseBtn">👁️ وضع الاستعراض</button>
+      <button type="button" class="soft" id="toggleLegendBtn">مفتاح الرموز (سري)</button>
+      <button type="button" class="soft" id="addGroupBtn">+ إضافة مجموعة</button>
+      <button type="button" class="soft active" id="toggleEvalBtn">إظهار / إخفاء التقييم</button>
+      <button type="button" class="primary" id="printPdfBtn">طباعة / حفظ PDF</button>
+    </div>
+  </header>
+
+  <div class="secret-legend" id="secretLegend">
+    <strong>مرجع المعلمة فقط:</strong>
+    <span>■ دعم وتمكين</span>
+    <span>● أمان وثقة</span>
+    <span>▲ تطبيق وتثبيت</span>
+    <span>◆ تأنٍّ ومراجعة</span>
+    <span>★ إثراء وتوسّع</span>
+  </div>
+
+  <main class="container">
+    <section class="core-question">
+      <div class="controls-inline">
+        <label>
+          قيمة س:
+          <input type="number" id="xInput" value="5" />
+        </label>
+        <label>
+          العدد المضاف (+):
+          <input type="number" id="cInput" value="3" />
+        </label>
+      </div>
+      <div class="formula-pill" id="formulaDisplay">س + ٣ = ٨ (عند س = ٥)</div>
+    </section>
+
+    <section class="custom-question-bar" aria-label="إضافة سؤال من خارج القالب">
+      <strong>سؤال إضافي من عندكِ:</strong>
+      <input type="text" id="externalQuestionInput" placeholder="اكتبي سؤالًا جديدًا من خارج الأسئلة الموجودة..." />
+      <select id="targetGroupSelect" title="اختيار المجموعة المستهدفة">
+        <option value="all">كل المجموعات</option>
+      </select>
+      <button type="button" class="soft" id="applyExternalBtn">تطبيق السؤال</button>
+      <button type="button" class="soft" id="pinAsCoreBtn">تثبيته كسؤال أساسي</button>
+    </section>
+
+    <section class="groups-grid" id="groupsGrid"></section>
+  </main>
+
+  <script>
+    const PROFILES = {
+      square: {
+        symbol: "■",
+        question: "مثّلي «س» بكوب فارغ أو علبة مغلقة ثم أضيفي العدد المضاف لتجدي الناتج.",
+        detail: "الخطوة ١: ضعي كوبًا فارغًا (س) أو علبة مغلقة. الخطوة ٢: أضيفي فواكه أو كرات بعدد (+). الخطوة ٣: اكتبي الناتج بعد (=)."
+      },
+      circle: {
+        symbol: "●",
+        question: "حدّدي قيمة «س» بدوائر أو أزرار، ثم اقرئي العبارة كاملة مع التعويض.",
+        detail: "يمكنكِ تمثيل «س» بدوائر متساوية ثم كتابة الرقم في خانة الإجابة."
+      },
+      triangle: {
+        symbol: "▲",
+        question: "عوّضي قيمة «س» في العبارة الجبرية واشرحي ماذا يمثل العدد المضاف.",
+        detail: "اكتبي التعويض على السبورة مثل: س + ٣ = ٨، ثم وضّحي معنى الإضافة."
+      },
+      diamond: {
+        symbol: "◆",
+        question: "تحققي من العملية أولًا، ثم جرّبي «س» الحالية وبعد زيادتها بمقدار ١.",
+        detail: "قارني بين الناتجين على السبورة لتتأكدي أن زيادة «س» بـ ١ تزيد الناتج بـ ١."
+      },
+      star: {
+        symbol: "★",
+        question: "كوّني مسألة من واقع الصف تمثل «س + العدد المضاف» واخترِ قيمة لـ «س» تحقق شرطًا.",
+        detail: "مثّلي المسألة بالرموز أو الفواكه، ثم اختاري قيمة تجعل الناتج عددًا زوجيًا أكبر من ٢٠."
+      }
+    };
+
+    const WORK_MODES = {
+      group: "عمل جماعي (مجموعة)",
+      pair: "عمل ثنائي (٢)",
+      multi: "أكثر من اثنين",
+      solo: "عمل فردي"
+    };
+
+    const COLORS = [
+      { name: "أسود", hex: "#362c38" },
+      { name: "بنفسجي", hex: "#8b5fa8" },
+      { name: "وردي", hex: "#d65d8c" },
+      { name: "أصفر", hex: "#eab308" },
+      { name: "بيج", hex: "#c8a982" },
+      { name: "برتقالي", hex: "#f07b22" },
+      { name: "أزرق سماوي", hex: "#38bdf8" }
+    ];
+
+    const STAMPS = [
+      { id: "cup", label: "كوب فارغ (س)", kind: "cup" },
+      { id: "box", label: "علبة مغلقة", kind: "box" },
+      { id: "ball", label: "⚪ كرة", kind: "text", text: "⚪" },
+      { id: "ring", label: "⭕ دائرة", kind: "text", text: "⭕" },
+      { id: "sq", label: "⬜ مربع", kind: "text", text: "⬜" },
+      { id: "apple", label: "🍎", kind: "text", text: "🍎" },
+      { id: "orange", label: "🍊", kind: "text", text: "🍊" },
+      { id: "grape", label: "🍇", kind: "text", text: "🍇" },
+      { id: "plus", label: "+", kind: "op", text: "+" },
+      { id: "minus", label: "-", kind: "op", text: "-" },
+      { id: "mul", label: "×", kind: "op", text: "×" },
+      { id: "div", label: "÷", kind: "op", text: "÷" },
+      { id: "eq", label: "=", kind: "op", text: "=" },
+      { id: "x", label: "س", kind: "op", text: "س" },
+      { id: "n1", label: "١", kind: "text", text: "١" },
+      { id: "n2", label: "٢", kind: "text", text: "٢" },
+      { id: "n3", label: "٣", kind: "text", text: "٣" },
+      { id: "n5", label: "٥", kind: "text", text: "٥" },
+      { id: "n10", label: "١٠", kind: "text", text: "١٠" }
+    ];
+
+    const INITIAL_GROUPS = [
+      { name: "المجموعة ١", mode: "group", profile: "square" },
+      { name: "الثنائي ٢", mode: "pair", profile: "circle" },
+      { name: "المجموعة ٣", mode: "multi", profile: "triangle" },
+      { name: "البطاقة ٤", mode: "solo", profile: "diamond" },
+      { name: "المجموعة ٥", mode: "group", profile: "star" }
+    ];
+
+    const toArabicDigits = (num) => String(num).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+    const groupsGrid = document.getElementById("groupsGrid");
+    const targetGroupSelect = document.getElementById("targetGroupSelect");
+    const externalQuestionInput = document.getElementById("externalQuestionInput");
+    const applyExternalBtn = document.getElementById("applyExternalBtn");
+    const pinAsCoreBtn = document.getElementById("pinAsCoreBtn");
+    const xInput = document.getElementById("xInput");
+    const cInput = document.getElementById("cInput");
+    const formulaDisplay = document.getElementById("formulaDisplay");
+    const roleSelect = document.getElementById("roleSelect");
+    const lockAllNamesBtn = document.getElementById("lockAllNamesBtn");
+    const unlockAllNamesBtn = document.getElementById("unlockAllNamesBtn");
+    const showcaseBtn = document.getElementById("showcaseBtn");
+    const toggleEvalBtn = document.getElementById("toggleEvalBtn");
+    const toggleLegendBtn = document.getElementById("toggleLegendBtn");
+    const secretLegend = document.getElementById("secretLegend");
+    const addGroupBtn = document.getElementById("addGroupBtn");
+    const printPdfBtn = document.getElementById("printPdfBtn");
+
+    let evalVisible = true;
+    let showcaseMode = false;
+    let currentRole = "teacher";
+    let groupCounter = 0;
+    let customCoreText = "";
+    const boardControllers = [];
+
+    function syncGroupDropdown() {
+      const current = targetGroupSelect.value;
+      targetGroupSelect.innerHTML = `<option value="all">كل المجموعات</option>`;
+      document.querySelectorAll(".group-card").forEach((card, i) => {
+        const title = card.querySelector(".group-title-input").value || `المجموعة ${toArabicDigits(i + 1)}`;
+        const opt = document.createElement("option");
+        opt.value = card.dataset.groupId;
+        opt.textContent = title;
+        targetGroupSelect.appendChild(opt);
+      });
+      if ([...targetGroupSelect.options].some((o) => o.value === current)) {
+        targetGroupSelect.value = current;
+      }
+    }
+
+    function updateFormula() {
+      const x = Number(xInput.value || 0);
+      const c = Number(cInput.value || 0);
+      const total = x + c;
+      const base = customCoreText ? `${customCoreText} | ` : "";
+      formulaDisplay.textContent = `${base}س + ${toArabicDigits(c)} = ${toArabicDigits(total)} (عند س = ${toArabicDigits(x)})`;
+      document.querySelectorAll(".calc-badge").forEach((badge) => {
+        badge.textContent = `الناتج: ${toArabicDigits(total)}`;
+      });
+    }
+
+    function attachBoard(card) {
+      const canvas = card.querySelector(".board-canvas");
+      const ctx = canvas.getContext("2d");
+      const penBtn = card.querySelector(".pen-btn");
+      const moveBtn = card.querySelector(".move-btn");
+      const eraserBtn = card.querySelector(".eraser-btn");
+      const undoBtn = card.querySelector(".undo-btn");
+      const clearBtn = card.querySelector(".clear-btn");
+      const zoomInBtn = card.querySelector(".zoom-in-btn");
+      const zoomOutBtn = card.querySelector(".zoom-out-btn");
+      const swatches = card.querySelectorAll(".color-swatch");
+
+      let mode = "pen";
+      let activeStamp = null;
+      let activeColor = COLORS[0].hex;
+      let defaultScale = 1;
+      let items = [];
+      let selectedIdx = -1;
+      let dragging = false;
+      let dragOffset = { x: 0, y: 0 };
+      let currentStroke = null;
+      const history = [];
+
+      function isEditable() {
+        return !card._boardLocked;
+      }
+
+      function saveHistory() {
+        history.push(JSON.stringify(items));
+        if (history.length > 30) history.shift();
+      }
+
+      function initSize() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(320, Math.floor(rect.width || 370));
+        canvas.height = 260;
+        render();
+      }
+
+      function drawCup(x, y, scale, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = "#fffdfd";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-18, -22);
+        ctx.lineTo(18, -22);
+        ctx.lineTo(13, 22);
+        ctx.lineTo(-13, 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-21, -22);
+        ctx.lineTo(21, -22);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = '700 18px "Tajawal", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("س", 0, 2);
+        ctx.restore();
+      }
+
+      function drawBox(x, y, scale, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = "#fbf7f2";
+        ctx.lineWidth = 2.6;
+        ctx.fillRect(-22, -16, 44, 34);
+        ctx.strokeRect(-22, -16, 44, 34);
+
+        ctx.beginPath();
+        ctx.moveTo(-25, -16);
+        ctx.lineTo(25, -16);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = '700 18px "Tajawal", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("؟", 0, 2);
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.fillStyle = "#fffdfd";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        items.forEach((it, idx) => {
+          if (it.type === "stroke") {
+            if (it.points.length < 2) return;
+            ctx.save();
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.lineWidth = it.width;
+            ctx.strokeStyle = it.color;
+            ctx.beginPath();
+            ctx.moveTo(it.points[0].x, it.points[0].y);
+            for (let i = 1; i < it.points.length; i++) {
+              ctx.lineTo(it.points[i].x, it.points[i].y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          } else if (it.type === "stamp") {
+            if (it.kind === "cup") drawCup(it.x, it.y, it.scale, it.color);
+            else if (it.kind === "box") drawBox(it.x, it.y, it.scale, it.color);
+            else {
+              ctx.save();
+              ctx.translate(it.x, it.y);
+              ctx.scale(it.scale, it.scale);
+              ctx.font = '700 28px "Tajawal", sans-serif';
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = it.color;
+              ctx.fillText(it.text, 0, 0);
+              ctx.restore();
+            }
+            if (idx === selectedIdx && mode === "move" && isEditable()) {
+              ctx.save();
+              ctx.strokeStyle = "#8b5fa8";
+              ctx.setLineDash([4, 3]);
+              ctx.lineWidth = 1.5;
+              const r = 28 * it.scale;
+              ctx.strokeRect(it.x - r, it.y - r, r * 2, r * 2);
+              ctx.restore();
+            }
+          }
+        });
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) * canvas.width) / rect.width,
+          y: ((e.clientY - rect.top) * canvas.height) / rect.height
+        };
+      }
+
+      function findStampAt(x, y) {
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (it.type !== "stamp") continue;
+          const r = 30 * it.scale;
+          if (Math.abs(x - it.x) <= r && Math.abs(y - it.y) <= r) return i;
+        }
+        return -1;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!isEditable()) return;
+        const pos = getPos(e);
+        if (mode === "move") {
+          const hit = findStampAt(pos.x, pos.y);
+          selectedIdx = hit;
+          if (hit !== -1) {
+            saveHistory();
+            dragging = true;
+            dragOffset.x = pos.x - items[hit].x;
+            dragOffset.y = pos.y - items[hit].y;
+          }
+          render();
+          e.preventDefault();
+          return;
+        }
+        if (mode === "stamp" && activeStamp) {
+          saveHistory();
+          items.push({
+            type: "stamp",
+            kind: activeStamp.kind,
+            text: activeStamp.text || "",
+            x: pos.x,
+            y: pos.y,
+            scale: defaultScale,
+            color: activeColor
+          });
+          selectedIdx = items.length - 1;
+          render();
+          e.preventDefault();
+          return;
+        }
+        saveHistory();
+        currentStroke = {
+          type: "stroke",
+          color: mode === "eraser" ? "#fffdfd" : activeColor,
+          width: mode === "eraser" ? 20 : 3.8,
+          points: [pos]
+        };
+        items.push(currentStroke);
+        render();
+        e.preventDefault();
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!isEditable()) return;
+        const pos = getPos(e);
+        if (dragging && mode === "move" && selectedIdx !== -1) {
+          items[selectedIdx].x = pos.x - dragOffset.x;
+          items[selectedIdx].y = pos.y - dragOffset.y;
+          render();
+          e.preventDefault();
+          return;
+        }
+        if (!currentStroke) return;
+        currentStroke.points.push(pos);
+        render();
+        e.preventDefault();
+      });
+
+      window.addEventListener("pointerup", () => {
+        dragging = false;
+        currentStroke = null;
+      });
+
+      function setMode(nextMode, stampObj = null) {
+        mode = nextMode;
+        activeStamp = stampObj;
+        penBtn.classList.toggle("active", mode === "pen");
+        moveBtn.classList.toggle("active", mode === "move");
+        eraserBtn.classList.toggle("active", mode === "eraser");
+        canvas.classList.toggle("move-cursor", mode === "move" && isEditable());
+        card.querySelectorAll(".stamp-btn").forEach((b) => {
+          b.classList.toggle("active", mode === "stamp" && stampObj && b.dataset.id === stampObj.id);
+        });
+        render();
+      }
+
+      swatches.forEach((swatch) => {
+        swatch.addEventListener("click", () => {
+          if (!isEditable()) return;
+          swatches.forEach((s) => s.classList.remove("active"));
+          swatch.classList.add("active");
+          activeColor = swatch.dataset.color;
+          if (mode === "move" && selectedIdx !== -1 && items[selectedIdx].type === "stamp") {
+            saveHistory();
+            items[selectedIdx].color = activeColor;
+            render();
+          } else if (mode === "eraser") {
+            setMode("pen");
+          }
+        });
+      });
+
+      zoomInBtn.addEventListener("click", () => {
+        if (!isEditable()) return;
+        if (selectedIdx !== -1 && items[selectedIdx] && items[selectedIdx].type === "stamp") {
+          saveHistory();
+          items[selectedIdx].scale = Math.min(2.6, items[selectedIdx].scale + 0.18);
+          render();
+        } else {
+          defaultScale = Math.min(2.2, defaultScale + 0.15);
+        }
+      });
+
+      zoomOutBtn.addEventListener("click", () => {
+        if (!isEditable()) return;
+        if (selectedIdx !== -1 && items[selectedIdx] && items[selectedIdx].type === "stamp") {
+          saveHistory();
+          items[selectedIdx].scale = Math.max(0.45, items[selectedIdx].scale - 0.18);
+          render();
+        } else {
+          defaultScale = Math.max(0.55, defaultScale - 0.15);
+        }
+      });
+
+      penBtn.addEventListener("click", () => { if (isEditable()) setMode("pen"); });
+      moveBtn.addEventListener("click", () => { if (isEditable()) setMode("move"); });
+      eraserBtn.addEventListener("click", () => { if (isEditable()) setMode("eraser"); });
+
+      undoBtn.addEventListener("click", () => {
+        if (!isEditable() || history.length === 0) return;
+        items = JSON.parse(history.pop());
+        selectedIdx = -1;
+        render();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        if (!isEditable()) return;
+        saveHistory();
+        items = [];
+        selectedIdx = -1;
+        render();
+        setMode("pen");
+      });
+
+      card.querySelectorAll(".stamp-btn").forEach((btn, idx) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (!isEditable()) return;
+          setMode("stamp", STAMPS[idx]);
+        });
+      });
+
+      initSize();
+
+      const controller = {
+        card,
+        refreshLock() {
+          const locked = !isEditable();
+          card.querySelectorAll(".tool-btn, .stamp-btn, .zoom-in-btn, .zoom-out-btn").forEach((b) => {
+            b.disabled = locked;
+          });
+          canvas.classList.toggle("move-cursor", mode === "move" && !locked);
+          render();
+        },
+        preparePrint() {
+          const prevSel = selectedIdx;
+          selectedIdx = -1;
+          render();
+          const img = document.createElement("img");
+          img.src = canvas.toDataURL("image/png");
+          img.style.width = "100%";
+          img.style.borderRadius = "11px";
+          img.style.border = "1px solid #cfc1ea";
+          img.className = "print-snap";
+          canvas.style.display = "none";
+          canvas.parentNode.insertBefore(img, canvas);
+          selectedIdx = prevSel;
+        },
+        cleanupPrint() {
+          card.querySelectorAll(".print-snap").forEach((el) => el.remove());
+          canvas.style.display = "block";
+          render();
+        }
+      };
+      boardControllers.push(controller);
+      return controller;
+    }
+
+    function applyCardPermissions(card) {
+      const isTeacher = currentRole === "teacher";
+      const namesLocked = Boolean(card._namesLocked);
+      const boardLocked = Boolean(card._boardLocked);
+
+      card.classList.toggle("board-locked", boardLocked);
+
+      const namesInput = card.querySelector(".names-input");
+      namesInput.disabled = namesLocked || !isTeacher;
+
+      const lockNamesBtn = card.querySelector(".lock-names-btn");
+      lockNamesBtn.style.display = isTeacher ? "" : "none";
+      lockNamesBtn.textContent = namesLocked ? "🔓 فتح الأسماء" : "🔒 قفل الأسماء";
+
+      const lockBoardBtn = card.querySelector(".lock-board-btn");
+      lockBoardBtn.style.display = isTeacher ? "" : "none";
+      lockBoardBtn.textContent = boardLocked ? "🔓 فتح اللوحة" : "🔒 قفل اللوحة";
+
+      const answerInput = card.querySelector(".answer-input");
+      answerInput.disabled = boardLocked && !isTeacher;
+
+      const namesBadge = card.querySelector(".names-status");
+      namesBadge.textContent = namesLocked ? "الأسماء مقفلة" : "الأسماء مفتوحة";
+      namesBadge.classList.toggle("locked", namesLocked);
+
+      const boardBadge = card.querySelector(".board-status");
+      boardBadge.textContent = boardLocked ? "اللوحة مقفلة للتصحيح" : "اللوحة مفتوحة للحل";
+      boardBadge.classList.toggle("locked", boardLocked);
+
+      card.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.disabled = !isTeacher;
+      });
+
+      const ctrl = boardControllers.find((c) => c.card === card);
+      if (ctrl) ctrl.refreshLock();
+    }
+
+    function createGroupCard(data, index) {
+      groupCounter++;
+      const id = `g_${groupCounter}`;
+      const profileKey = PROFILES[data.profile] ? data.profile : "triangle";
+      const modeKey = WORK_MODES[data.mode] ? data.mode : "group";
+      const profileObj = PROFILES[profileKey];
+
+      const card = document.createElement("article");
+      card.className = "group-card";
+      card.dataset.groupId = id;
+      card._namesLocked = false;
+      card._boardLocked = false;
+      card._stars = 0;
+
+      const profileOptions = Object.entries(PROFILES)
+        .map(([k, v]) => `<option value="${k}" ${k === profileKey ? "selected" : ""}>${v.symbol}</option>`)
+        .join("");
+
+      const modeOptions = Object.entries(WORK_MODES)
+        .map(([k, label]) => `<option value="${k}" ${k === modeKey ? "selected" : ""}>${label}</option>`)
+        .join("");
+
+      const colorsHtml = COLORS
+        .map((c, idx) => `<button type="button" class="color-swatch ${idx === 0 ? "active" : ""}" data-color="${c.hex}" style="background:${c.hex}" title="${c.name}"></button>`)
+        .join("");
+
+      const stampsHtml = STAMPS
+        .map((s) => `<button type="button" class="stamp-btn ${s.kind === "op" ? "op" : ""}" data-id="${s.id}" title="${s.label}">${s.label}</button>`)
+        .join("");
+
+      card.innerHTML = `
+        <div class="group-head">
+          <span class="shape-badge">${profileObj.symbol}</span>
+          <input type="text" class="group-title-input" value="${data.name || "المجموعة " + toArabicDigits(index + 1)}" />
+          <select class="mode-select">${modeOptions}</select>
+          <select class="profile-select">${profileOptions}</select>
+          <button type="button" class="soft remove-btn" title="حذف">✕</button>
+        </div>
+
+        <div class="names-lock-row">
+          <input type="text" class="names-input" placeholder="الاسم الأول فقط للطالبات (تُدخله المعلمة)..." />
+          <button type="button" class="soft lock-names-btn">🔒 قفل الأسماء</button>
+          <button type="button" class="soft lock-board-btn">🔒 قفل اللوحة</button>
+        </div>
+
+        <div class="lock-status-row">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="status-pill names-status">الأسماء مفتوحة</span>
+            <span class="status-pill board-status">اللوحة مفتوحة للحل</span>
+          </div>
+          <div class="stars-bar" title="نجوم المعلمة">
+            <button type="button" class="star-btn" data-stars="1">⭐</button>
+            <button type="button" class="star-btn" data-stars="2">⭐⭐</button>
+            <button type="button" class="star-btn" data-stars="3">⭐⭐⭐</button>
+          </div>
+        </div>
+
+        <div class="question-banner" title="اضغطي لعرض تفاصيل السؤال">
+          <div class="q-top">
+            <span>سؤال واضح ومباشر</span>
+            <span class="q-hint">اضغطي للتوضيح ▾</span>
+          </div>
+          <div class="q-text">${profileObj.question}</div>
+          <div class="q-detail">${profileObj.detail}</div>
+        </div>
+
+        <textarea class="task-textarea" placeholder="تعديل نص النشاط أو إضافة سؤال خاص بهذه المجموعة...">${profileObj.question}</textarea>
+
+        <div class="card-board">
+          <div class="board-title-row">
+            <span>سبورة المجموعة الخاصة</span>
+            <span>قلم • تحريك • تكبير/تصغير • + - × ÷</span>
+          </div>
+          <div class="board-bar">
+            <button type="button" class="soft tool-btn pen-btn active">✏️ قلم</button>
+            <button type="button" class="soft tool-btn move-btn">✋ تحريك</button>
+            <button type="button" class="soft tool-btn eraser-btn">🧽 ممحاة</button>
+            <button type="button" class="soft tool-btn undo-btn">↩️ تراجع</button>
+            <button type="button" class="soft tool-btn clear-btn">مسح</button>
+            <span class="size-controls" title="تكبير أو تصغير العنصر المحدد">
+              حجم:
+              <button type="button" class="soft zoom-out-btn">−</button>
+              <button type="button" class="soft zoom-in-btn">+</button>
+            </span>
+          </div>
+          <div class="palette-row">
+            <span>الألوان:</span>
+            ${colorsHtml}
+          </div>
+          <div class="stamp-bar">
+            <span>أدوات التمثيل والعمليات (اختاري ثم انقري داخل السبورة، واستخدمي «✋ تحريك» لسحبها):</span>
+            ${stampsHtml}
+          </div>
+          <canvas class="board-canvas"></canvas>
+        </div>
+
+        <div class="answer-row">
+          <input type="text" class="answer-input" placeholder="إجابة الطالبة أو ملاحظة الحل..." />
+          <span class="calc-badge">الناتج: ٨</span>
+        </div>
+
+        <div class="eval-box ${evalVisible ? "" : "hidden"}">
+          <div class="eval-section">
+            <strong>تقييم ذاتي:</strong>
+            <div class="eval-options">
+              <label><input type="radio" name="${id}_self" /> فهِمتُ بوضوح</label>
+              <label><input type="radio" name="${id}_self" /> احتجتُ تلميحًا</label>
+              <label><input type="radio" name="${id}_self" /> أحتاج إعادة شرح</label>
+            </div>
+          </div>
+          <div class="eval-section">
+            <strong>تقييم الأفراد / الأقران:</strong>
+            <div class="eval-options">
+              <label><input type="radio" name="${id}_peer" /> تعاون متوازن</label>
+              <label><input type="radio" name="${id}_peer" /> مشاركة جزئية</label>
+              <label><input type="radio" name="${id}_peer" /> يحتاج متابعة</label>
+            </div>
+            <input type="text" class="peer-note" placeholder="ملاحظة فردية (الاسم الأول ودورها)..." />
+          </div>
+        </div>
+      `;
+
+      const titleInput = card.querySelector(".group-title-input");
+      titleInput.addEventListener("input", syncGroupDropdown);
+
+      card.querySelector(".lock-names-btn").addEventListener("click", () => {
+        card._namesLocked = !card._namesLocked;
+        applyCardPermissions(card);
+      });
+
+      card.querySelector(".lock-board-btn").addEventListener("click", () => {
+        card._boardLocked = !card._boardLocked;
+        applyCardPermissions(card);
+      });
+
+      card.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (currentRole !== "teacher") return;
+          const val = Number(btn.dataset.stars);
+          card._stars = card._stars === val ? 0 : val;
+          card.querySelectorAll(".star-btn").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.stars) <= card._stars);
+          });
+        });
+      });
+
+      const banner = card.querySelector(".question-banner");
+      banner.addEventListener("click", () => banner.classList.toggle("expanded"));
+
+      const select = card.querySelector(".profile-select");
+      const badge = card.querySelector(".shape-badge");
+      const qText = card.querySelector(".q-text");
+      const qDetail = card.querySelector(".q-detail");
+      const textarea = card.querySelector(".task-textarea");
+
+      select.addEventListener("change", () => {
+        const chosen = PROFILES[select.value];
+        badge.textContent = chosen.symbol;
+        qText.textContent = chosen.question;
+        qDetail.textContent = chosen.detail;
+        textarea.value = chosen.question;
+      });
+
+      card.querySelector(".remove-btn").addEventListener("click", () => {
+        const idx = boardControllers.findIndex((c) => c.card === card);
+        if (idx !== -1) boardControllers.splice(idx, 1);
+        card.remove();
+        syncGroupDropdown();
+      });
+
+      groupsGrid.appendChild(card);
+      attachBoard(card);
+      applyCardPermissions(card);
+      syncGroupDropdown();
+    }
+
+    roleSelect.addEventListener("change", () => {
+      currentRole = roleSelect.value;
+      document.querySelectorAll(".group-card").forEach(applyCardPermissions);
+    });
+
+    lockAllNamesBtn.addEventListener("click", () => {
+      document.querySelectorAll(".group-card").forEach((card) => {
+        card._namesLocked = true;
+        applyCardPermissions(card);
+      });
+    });
+
+    unlockAllNamesBtn.addEventListener("click", () => {
+      document.querySelectorAll(".group-card").forEach((card) => {
+        card._namesLocked = false;
+        applyCardPermissions(card);
+      });
+    });
+
+    showcaseBtn.addEventListener("click", () => {
+      showcaseMode = !showcaseMode;
+      document.body.classList.toggle("showcase-mode", showcaseMode);
+      showcaseBtn.classList.toggle("active", showcaseMode);
+    });
+
+    applyExternalBtn.addEventListener("click", () => {
+      const q = externalQuestionInput.value.trim();
+      if (!q) return;
+      const target = targetGroupSelect.value;
+      document.querySelectorAll(".group-card").forEach((card) => {
+        if (target === "all" || card.dataset.groupId === target) {
+          card.querySelector(".q-text").textContent = q;
+          card.querySelector(".task-textarea").value = q;
+        }
+      });
+    });
+
+    pinAsCoreBtn.addEventListener("click", () => {
+      customCoreText = externalQuestionInput.value.trim();
+      updateFormula();
+    });
+
+    INITIAL_GROUPS.forEach((g, idx) => createGroupCard(g, idx));
+    updateFormula();
+
+    xInput.addEventListener("input", updateFormula);
+    cInput.addEventListener("input", updateFormula);
+
+    toggleLegendBtn.addEventListener("click", () => {
+      const open = secretLegend.classList.toggle("visible");
+      toggleLegendBtn.classList.toggle("active", open);
+    });
+
+    addGroupBtn.addEventListener("click", () => {
+      const nextNum = groupsGrid.children.length + 1;
+      createGroupCard({ name: `البطاقة ${toArabicDigits(nextNum)}`, mode: "pair", profile: "triangle" }, nextNum - 1);
+      updateFormula();
+    });
+
+    toggleEvalBtn.addEventListener("click", () => {
+      evalVisible = !evalVisible;
+      toggleEvalBtn.classList.toggle("active", evalVisible);
+      document.querySelectorAll(".eval-box").forEach((box) => box.classList.toggle("hidden", !evalVisible));
+    });
+
+    printPdfBtn.addEventListener("click", () => {
+      secretLegend.classList.remove("visible");
+      toggleLegendBtn.classList.remove("active");
+      boardControllers.forEach((c) => c.preparePrint());
+      const cleanup = () => {
+        boardControllers.forEach((c) => c.cleanupPrint());
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+    });
+  </script>
+</body>
+</html>
