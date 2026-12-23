@@ -1,0 +1,485 @@
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آلة الكيس الغامض — الصف الخامس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#faf6f2; --panel:#fffdfb; --lav:#efe9f7; --beige:#f5ece2; --ink:#2f2836; --pur:#5c457d; --blue:#1d5fa7; --line:#d8c8d8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Tahoma,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--lav); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; }
+    h1 { margin:0; font-size:1.1rem; color:var(--pur); }
+    .mode-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    button, select, input { font-family:inherit; border-radius:9px; padding:7px 11px; border:1px solid var(--line); }
+    button { background:#7a5ea3; color:#fff; border:none; cursor:pointer; font-weight:700; }
+    button.sec { background:var(--beige); color:var(--pur); border:1px solid var(--line); }
+    button.active { outline:3px solid #5c457d; }
+    .swatch { width:26px; height:26px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #8e7ca8; cursor:pointer; padding:0; }
+    .swatch.active { box-shadow:0 0 0 3px #2f2836; }
+    main { max-width:1280px; margin:14px auto; padding:0 14px 32px; display:grid; gap:14px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .tray { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+    .token { font-size:1.45rem; padding:6px 10px; border-radius:10px; background:var(--beige); cursor:grab; user-select:none; border:1px dashed #b99fb8; }
+    .machine { display:grid; grid-template-columns:1fr auto 1fr auto 1.2fr; gap:10px; align-items:center; }
+    .cup { min-height:140px; border-radius:16px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; border:2px solid #cbb9d9; background:#fbf8fc; }
+    .cup.glass { border-style:dashed; background:rgba(248,232,238,.55); }
+    .cup.result { background:#f5ece2; border-color:#c9b29b; }
+    .items { display:flex; flex-wrap:wrap; gap:6px; min-height:66px; align-content:flex-start; }
+    .chip { font-size:1.35rem; cursor:pointer; background:#fff; border-radius:8px; padding:2px 6px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .op-big { font-size:2rem; font-weight:700; color:var(--pur); text-align:center; }
+    .under { text-align:center; font-weight:700; color:var(--pur); background:#fff; border-radius:8px; padding:4px; margin-top:6px; }
+    .ruqaa-blue { font-family:"Aref Ruqaa",Tahoma,sans-serif; color:var(--blue); font-size:1.25rem; }
+    .self-eval { background:#f7f4fb; border:1px solid #d5c7ea; border-radius:12px; padding:10px 12px; margin-top:10px; }
+    .checks { display:flex; flex-wrap:wrap; gap:12px; margin-top:6px; }
+    .checks label { display:flex; align-items:center; gap:5px; cursor:pointer; font-size:.95rem; }
+    .pen-box { background:#f7f4fb; border:1px solid #d5c7ea; border-radius:12px; padding:10px 12px; margin-top:10px; }
+    .pen-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .pen-tools { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    canvas#penPad { width:100%; height:135px; background:#fff; border:1.5px dashed #9fb8d8; border-radius:10px; touch-action:none; display:block; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+    .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; margin-top:10px; }
+    .shot { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:8px; text-align:center; }
+    .shot img { width:100%; border-radius:8px; cursor:zoom-in; display:block; }
+    .shot .cap { margin-top:6px; }
+    .preview-card { margin-top:8px; border:1px solid var(--line); border-radius:10px; padding:8px; background:#faf6f2; text-align:center; }
+    .preview-card img { max-width:100%; border-radius:8px; display:block; margin:0 auto 8px; }
+    .upload-status { margin-top:6px; font-size:.9rem; color:var(--pur); font-weight:700; }
+    .hidden { display:none !important; }
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); align-items:center; justify-content:center; padding:16px; z-index:99; }
+    .modal img { max-width:95vw; max-height:88vh; border-radius:10px; background:#fff; }
+    @media (max-width:860px) { .machine { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>آلة الكيس الغامض — عبارات الجمع والطرح الجبرية</h1>
+      <small>واجهة الطالبة • قلم (٣ ألوان + مساحة + سمك) • تقييم ذاتي • رموز (ج، ب، أ)</small>
+    </div>
+    <div class="mode-bar">
+      <button id="btnTeacherToggle" class="sec hidden" onclick="toggleTeacherPanel()">إظهار شريط المعلمة</button>
+      <select id="grp">
+        <option>المجموعة ١</option>
+        <option>المجموعة ٢</option>
+        <option>المجموعة ٣</option>
+        <option>المجموعة ٤</option>
+      </select>
+      <select id="role">
+        <option value="ج">الرمز (ج)</option>
+        <option value="ب">الرمز (ب)</option>
+        <option value="أ">الرمز (أ)</option>
+      </select>
+      <select id="partner" title="اختياري للعمل الثنائي">
+        <option value="">فردي</option>
+        <option value="ج">شريكة: ج</option>
+        <option value="ب">شريكة: ب</option>
+        <option value="أ">شريكة: أ</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="tray">
+        <strong>القطع (اسحبي أو اضغطي للإضافة، واضغطي داخل الكوب للحذف):</strong>
+        <button class="sec" onclick="setSkin('🍎')">تفاح 🍎</button>
+        <button class="sec" onclick="setSkin('🍓')">فراولة 🍓</button>
+        <button class="sec" onclick="setSkin('🔘')">أزرار 🔘</button>
+        <span class="token" draggable="true" ondragstart="dragSkin(event)" id="dragSample">🍎</span>
+        <select id="opMode" onchange="updateMachine()">
+          <option value="add">جمع (+)</option>
+          <option value="sub">طرح (−)</option>
+        </select>
+        <button class="sec" onclick="resetMachine()">تفريغ</button>
+      </div>
+
+      <div class="machine">
+        <div class="cup" ondragover="event.preventDefault()" ondrop="dropTo('base')">
+          <div><strong>البداية</strong></div>
+          <div class="items" id="baseItems"></div>
+          <div class="under"><span id="baseNum">٢</span></div>
+        </div>
+        <div class="op-big" id="opSymbol">+</div>
+        <div class="cup glass" ondragover="event.preventDefault()" ondrop="dropTo('glass')">
+          <div><strong>كوب (س)</strong></div>
+          <div class="items" id="glassItems"></div>
+          <div class="under"><span id="glassNum">٠</span></div>
+        </div>
+        <div class="op-big">=</div>
+        <div class="cup result">
+          <div><strong>الناتج</strong></div>
+          <div class="items" id="resItems"></div>
+          <div class="under"><span id="resNum">٢</span></div>
+        </div>
+      </div>
+
+      <div class="ruqaa-blue" id="autoCaption" style="margin-top:10px;">أضفتُ ٠ إلى ٢ فالناتج ٢</div>
+
+      <div class="self-eval">
+        <strong>تقييم ذاتي (٢–٣ خطوات):</strong>
+        <div class="checks">
+          <label><input type="checkbox" class="ev" onchange="updateEval()" /> ١. مثّلتُ القطع</label>
+          <label><input type="checkbox" class="ev" onchange="updateEval()" /> ٢. كتبتُ العبارة/عوّضتُ</label>
+          <label><input type="checkbox" class="ev" onchange="updateEval()" /> ٣. تحققتُ مع شريكتي</label>
+        </div>
+        <div id="evalSummary" class="ruqaa-blue" style="margin-top:6px;">تقييمي: ٠ من ٣ خطوات</div>
+      </div>
+
+      <div class="pen-box">
+        <div class="pen-head">
+          <strong class="ruqaa-blue">قلم الطالبة:</strong>
+          <div class="pen-tools">
+            <button type="button" class="swatch active" title="أزرق ملكي" style="background:#1d5fa7;" onclick="selectColor('#1d5fa7', this)"></button>
+            <button type="button" class="swatch" title="أزرق سماوي" style="background:#2b8cbe;" onclick="selectColor('#2b8cbe', this)"></button>
+            <button type="button" class="swatch" title="بنفسجي ناعم" style="background:#6b4fa1;" onclick="selectColor('#6b4fa1', this)"></button>
+            <button type="button" id="btnEraser" class="sec" onclick="toggleEraser()">مسّاحة</button>
+            <label style="font-size:.88rem;">السمك:
+              <select id="penSize">
+                <option value="3">رفيع</option>
+                <option value="6" selected>متوسط</option>
+                <option value="11">عريض</option>
+              </select>
+            </label>
+            <button type="button" class="sec" onclick="clearPen()">مسح الكل</button>
+          </div>
+        </div>
+        <canvas id="penPad" width="900" height="165"></canvas>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <select id="phraseSel" onchange="syncPhrase()" style="width:100%;margin-bottom:8px;">
+          <option value="ص + ٥">يزيد على ص بخمسة ← ص + ٥</option>
+          <option value="س − ٣">أقل من س بثلاثة ← س − ٣</option>
+          <option value="٥ − ص">أقل من ٥ بـ ص ← ٥ − ص</option>
+          <option value="س + ٤">مجموع س وأربعة ← س + ٤</option>
+        </select>
+        <input id="exprInput" placeholder="العبارة الجبرية" style="width:100%;margin-bottom:8px;" />
+        <input id="shortBlue" placeholder="اختصار بسيط تحت الصورة (اختياري)" style="width:100%;margin-bottom:8px;" />
+        <button style="width:100%;" onclick="saveStepImage()">إنزال صورة الخطوة</button>
+        <button class="sec" style="width:100%;margin-top:8px;" onclick="exportStudentCard()">حفظ صورة لإرسالها للمعلمة</button>
+        <div id="studentFinalBox"></div>
+        <div id="studentUploadStatus" class="upload-status"></div>
+      </div>
+
+      <div class="panel hidden" id="teacherBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong class="ruqaa-blue">شريط الصور (ج، ب، أ)</strong>
+          <button class="sec" onclick="exportAll()">تجميع الصور (PNG)</button>
+        </div>
+        <div class="shots" id="shots"></div>
+        <div id="finalBox" style="margin-top:10px;"></div>
+        <div id="teacherUploadStatus" class="upload-status"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" onclick="this.style.display='none'">
+    <img id="modalImg" alt="معاينة مكبرة" />
+  </div>
+
+  <script>
+    const DRIVE_UPLOAD_URL = "الصقي_رابط_النشر_هنا";
+    const DRIVE_FOLDER_ID = "yGLkGr9ItzVt8Z1x";
+
+    const toIndic = (n) => String(Math.max(0, n)).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+    let skin = "🍎", baseArr = ["🍎", "🍎"], glassArr = [], resArr = [], evCount = 0;
+    const stepImages = {};
+    const isTeacherMode = new URLSearchParams(location.search).get("teacher") === "1";
+
+    const penPad = document.getElementById("penPad");
+    const penCtx = penPad.getContext("2d");
+    let drawing = false, hasInk = false, penColor = "#1d5fa7", eraserMode = false;
+
+    function initTeacherVisibility() {
+      const btn = document.getElementById("btnTeacherToggle");
+      const box = document.getElementById("teacherBox");
+      if (isTeacherMode) {
+        btn.classList.remove("hidden");
+        box.classList.remove("hidden");
+      } else {
+        btn.classList.add("hidden");
+        box.classList.add("hidden");
+      }
+    }
+
+    function toggleTeacherPanel() {
+      document.getElementById("teacherBox").classList.toggle("hidden");
+    }
+
+    function selectColor(hex, btn) {
+      penColor = hex;
+      eraserMode = false;
+      document.getElementById("btnEraser").classList.remove("active");
+      document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function toggleEraser() {
+      eraserMode = !eraserMode;
+      document.getElementById("btnEraser").classList.toggle("active", eraserMode);
+      if (eraserMode) document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+    }
+
+    function getPenPos(e) {
+      const r = penPad.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * penPad.width,
+        y: ((e.clientY - r.top) / r.height) * penPad.height
+      };
+    }
+
+    penPad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      penPad.setPointerCapture(e.pointerId);
+      drawing = true;
+      const p = getPenPos(e);
+      penCtx.beginPath();
+      penCtx.moveTo(p.x, p.y);
+      penCtx.globalCompositeOperation = eraserMode ? "destination-out" : "source-over";
+      penCtx.strokeStyle = eraserMode ? "rgba(0,0,0,1)" : penColor;
+      penCtx.lineWidth = Number(document.getElementById("penSize").value) * (eraserMode ? 2.2 : 1);
+      penCtx.lineCap = "round";
+      penCtx.lineJoin = "round";
+    });
+
+    penPad.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const p = getPenPos(e);
+      penCtx.lineTo(p.x, p.y);
+      penCtx.stroke();
+      if (!eraserMode) hasInk = true;
+    });
+
+    function stopPen() {
+      if (!drawing) return;
+      drawing = false;
+      penCtx.closePath();
+      penCtx.globalCompositeOperation = "source-over";
+    }
+    penPad.addEventListener("pointerup", stopPen);
+    penPad.addEventListener("pointercancel", stopPen);
+
+    function clearPen() {
+      penCtx.clearRect(0, 0, penPad.width, penPad.height);
+      hasInk = false;
+    }
+
+    function setSkin(s) {
+      skin = s;
+      document.getElementById("dragSample").textContent = s;
+      baseArr = baseArr.map(() => s);
+      glassArr = glassArr.map(() => s);
+      updateMachine();
+    }
+
+    function dragSkin(e) { e.dataTransfer.setData("text/plain", skin); }
+
+    function dropTo(target) {
+      if (target === "base" && baseArr.length < 10) baseArr.push(skin);
+      if (target === "glass" && glassArr.length < 10) glassArr.push(skin);
+      updateMachine();
+    }
+
+    function resetMachine() { baseArr = []; glassArr = []; updateMachine(); }
+
+    function updateEval() {
+      evCount = [...document.querySelectorAll(".ev")].filter(cb => cb.checked).length;
+      const label = evCount === 3 ? "أتقنتُ الخطوات الثلاث" : evCount === 2 ? "٢ من ٣ خطوات" : evCount === 1 ? "١ من ٣ خطوات" : "٠ من ٣ خطوات";
+      document.getElementById("evalSummary").textContent = `تقييمي: ${toIndic(evCount)} — ${label}`;
+    }
+
+    function updateMachine() {
+      const mode = document.getElementById("opMode").value;
+      document.getElementById("opSymbol").textContent = mode === "add" ? "+" : "−";
+
+      const baseEl = document.getElementById("baseItems");
+      const glassEl = document.getElementById("glassItems");
+      const resEl = document.getElementById("resItems");
+      baseEl.innerHTML = glassEl.innerHTML = resEl.innerHTML = "";
+
+      baseArr.forEach((ch, i) => {
+        const s = document.createElement("span"); s.className = "chip"; s.textContent = ch;
+        s.onclick = () => { baseArr.splice(i, 1); updateMachine(); }; baseEl.appendChild(s);
+      });
+      glassArr.forEach((ch, i) => {
+        const s = document.createElement("span"); s.className = "chip"; s.textContent = ch;
+        s.onclick = () => { glassArr.splice(i, 1); updateMachine(); }; glassEl.appendChild(s);
+      });
+
+      resArr = mode === "add"
+        ? [...baseArr, ...glassArr]
+        : baseArr.slice(0, Math.max(0, baseArr.length - glassArr.length));
+
+      resArr.forEach(ch => {
+        const s = document.createElement("span"); s.className = "chip"; s.textContent = ch; resEl.appendChild(s);
+      });
+
+      document.getElementById("baseNum").textContent = toIndic(baseArr.length);
+      document.getElementById("glassNum").textContent = toIndic(glassArr.length);
+      document.getElementById("resNum").textContent = toIndic(resArr.length);
+
+      const cap = mode === "add"
+        ? `أضفتُ ${toIndic(glassArr.length)} إلى ${toIndic(baseArr.length)} فالناتج ${toIndic(resArr.length)}`
+        : `طرحتُ ${toIndic(glassArr.length)} من ${toIndic(baseArr.length)} فالناتج ${toIndic(resArr.length)}`;
+      document.getElementById("autoCaption").textContent = cap;
+    }
+
+    function syncPhrase() {
+      document.getElementById("exprInput").value = document.getElementById("phraseSel").value;
+    }
+
+    function snapshotInk() {
+      if (!hasInk) return null;
+      const snap = document.createElement("canvas");
+      snap.width = penPad.width;
+      snap.height = penPad.height;
+      snap.getContext("2d").drawImage(penPad, 0, 0);
+      return snap;
+    }
+
+    function buildCurrentInfo() {
+      const code = document.getElementById("role").value;
+      const partner = document.getElementById("partner").value;
+      const tag = partner ? `${code}+${partner}` : code;
+      const expr = document.getElementById("exprInput").value.trim() || document.getElementById("phraseSel").value;
+      const caption = document.getElementById("shortBlue").value.trim() || document.getElementById("autoCaption").textContent;
+      return {
+        code, tag, expr, caption, ev: evCount,
+        inkCanvas: snapshotInk(),
+        op: document.getElementById("opMode").value === "add" ? "+" : "−",
+        base: [...baseArr], glass: [...glassArr], res: [...resArr]
+      };
+    }
+
+    function drawStepCanvas(info) {
+      const c = document.createElement("canvas");
+      c.width = 560; c.height = 415;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#fffdfb"; ctx.fillRect(0, 0, 560, 415);
+      ctx.strokeStyle = "#d5c7ea"; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 556, 411);
+
+      ctx.fillStyle = info.code === "ج" ? "#efe9f7" : info.code === "ب" ? "#f5ece2" : "#f8e8ee";
+      ctx.fillRect(0, 0, 560, 54);
+      ctx.fillStyle = "#5c457d"; ctx.font = "bold 21px Tahoma"; ctx.textAlign = "right";
+      ctx.fillText(`${document.getElementById("grp").value} • (${info.tag}) • ${info.expr}`, 536, 35);
+
+      const drawBox = (x, title, arr, count, dashed) => {
+        ctx.fillStyle = dashed ? "#fdf4f7" : "#faf6f2";
+        ctx.fillRect(x, 70, 155, 150);
+        ctx.strokeStyle = "#b99fb8"; ctx.setLineDash(dashed ? [7, 5] : []); ctx.strokeRect(x, 70, 155, 150); ctx.setLineDash([]);
+        ctx.fillStyle = "#5c457d"; ctx.font = "bold 16px Tahoma"; ctx.textAlign = "center";
+        ctx.fillText(title, x + 77, 94);
+        ctx.font = "24px Tahoma";
+        ctx.fillText(arr.slice(0, 6).join(" "), x + 77, 144);
+        ctx.fillStyle = "#2f2836"; ctx.font = "bold 20px Tahoma";
+        ctx.fillText(toIndic(count), x + 77, 210);
+      };
+
+      drawBox(382, "البداية", info.base, info.base.length, false);
+      ctx.fillStyle = "#5c457d"; ctx.font = "bold 30px Tahoma"; ctx.textAlign = "center";
+      ctx.fillText(info.op, 358, 156);
+      drawBox(198, "كوب (س)", info.glass, info.glass.length, true);
+      ctx.fillText("=", 176, 156);
+      drawBox(18, "الناتج", info.res, info.res.length, false);
+
+      ctx.fillStyle = "#1d5fa7";
+      ctx.font = "26px 'Aref Ruqaa', Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${info.caption} • (${toIndic(info.ev)}/٣)`, 280, 260);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(24, 278, 512, 118);
+      ctx.strokeStyle = "#c9d9ee";
+      ctx.strokeRect(24, 278, 512, 118);
+      if (info.inkCanvas) ctx.drawImage(info.inkCanvas, 24, 278, 512, 118);
+      return c;
+    }
+
+    async function uploadEvidenceToDrive(filename, dataUrl, statusElId) {
+      const statusEl = document.getElementById(statusElId);
+      if (!DRIVE_UPLOAD_URL || !DRIVE_UPLOAD_URL.includes("/exec")) {
+        if (statusEl) statusEl.textContent = "تنبيه: الصقي رابط النشر (/exec) في DRIVE_UPLOAD_URL لرفع الشاهد إلى Drive.";
+        return;
+      }
+      if (statusEl) statusEl.textContent = "جارٍ رفع الشاهد إلى Google Drive...";
+      try {
+        await fetch(DRIVE_UPLOAD_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            folderId: DRIVE_FOLDER_ID,
+            group: document.getElementById("grp").value,
+            filename,
+            imageBase64: dataUrl
+          })
+        });
+        if (statusEl) statusEl.textContent = `تم إرسال ${filename} إلى مجلد الشواهد في Drive.`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "تعذّر الإرسال التلقائي؛ تم الإبقاء على التحميل المحلي.";
+      }
+    }
+
+    function saveStepImage() {
+      const info = buildCurrentInfo();
+      stepImages[info.code] = info;
+      renderShots();
+    }
+
+    function exportStudentCard() {
+      const info = buildCurrentInfo();
+      const url = drawStepCanvas(info).toDataURL("image/png");
+      const filename = `بطاقة-${document.getElementById("grp").value}-${info.tag}.png`;
+      document.getElementById("studentFinalBox").innerHTML =
+        `<div class="preview-card"><img src="${url}" alt="بطاقة الطالبة" />` +
+        `<a download="${filename}" href="${url}"><button>تنزيل صورة (${info.tag}) الآن</button></a></div>`;
+      uploadEvidenceToDrive(filename, url, "studentUploadStatus");
+    }
+
+    function renderShots() {
+      const wrap = document.getElementById("shots");
+      wrap.innerHTML = "";
+      ["ج", "ب", "أ"].forEach(k => {
+        if (!stepImages[k]) return;
+        const url = drawStepCanvas(stepImages[k]).toDataURL("image/png");
+        const div = document.createElement("div");
+        div.className = "shot";
+        div.innerHTML = `<img src="${url}" onclick="openModal('${url}')" /><div class="cap ruqaa-blue">${stepImages[k].caption}</div>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    function openModal(url) {
+      document.getElementById("modalImg").src = url;
+      document.getElementById("modal").style.display = "flex";
+    }
+
+    function exportAll() {
+      const keys = ["ج", "ب", "أ"].filter(k => stepImages[k]);
+      if (!keys.length) return;
+      const c = document.createElement("canvas");
+      c.width = 1200; c.height = 485;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#faf6f2"; ctx.fillRect(0, 0, 1200, 485);
+      ctx.fillStyle = "#1d5fa7"; ctx.font = "34px 'Aref Ruqaa', Tahoma, sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(`شاهد مصوّر — ${document.getElementById("grp").value}`, 1176, 48);
+      keys.forEach((k, i) => ctx.drawImage(drawStepCanvas(stepImages[k]), 20 + i * 390, 74, 375, 365));
+      const url = c.toDataURL("image/png");
+      const filename = `شاهد-مصوّر-${document.getElementById("grp").value}.png`;
+      document.getElementById("finalBox").innerHTML =
+        `<a download="${filename}" href="${url}"><button>تحميل الصورة المجمّعة (PNG)</button></a>`;
+      uploadEvidenceToDrive(filename, url, "teacherUploadStatus");
+    }
+
+    syncPhrase();
+    updateMachine();
+    updateEval();
+    initTeacherVisibility();
+  </script>
+</body>
+</html>
